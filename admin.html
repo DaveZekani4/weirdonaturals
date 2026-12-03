@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>Weirdonaturals · admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English&family=IM+Fell+English+SC&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--card:#141414;--line:#2a2a2a;--txt:#e9e7e2;--mut:#8d8a84;--acc:#f1efe9;--ok:#9fd19a;--bad:#e8857e;--fell:'IM Fell English',Georgia,serif;--sc:'IM Fell English SC',Georgia,serif;--ui:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--ui);font-size:15px;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#2b2b2b 0%,#0b0b0b 55%) fixed}
+a{color:var(--acc)}
+.hide{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}
+h1{font-family:var(--fell);font-weight:400;font-size:30px;margin:0;letter-spacing:.02em}
+h1 span{font-family:'Noto Serif JP',serif;opacity:.8}
+.chip{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:#35502f}.chip.bad{color:var(--bad);border-color:#5a2a26}
+.card{background:linear-gradient(180deg,#161616,#111);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.card h2{font-family:var(--fell);font-weight:400;font-size:22px;margin:0 0 2px}
+.card .hint{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.45}
+label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+input[type=text],input[type=url],input[type=password],textarea{width:100%;background:#0d0d0d;color:var(--txt);border:1px solid #333;border-radius:10px;padding:12px;font:inherit;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:#777}
+textarea{min-height:110px;resize:vertical;line-height:1.5;font-family:'Cormorant Garamond',Georgia,serif;font-size:18px}
+textarea.small{min-height:70px}
+.btn{appearance:none;border:1px solid #555;background:transparent;color:var(--txt);padding:10px 16px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer}
+.btn:hover{border-color:#999}
+.btn.pri{background:var(--acc);color:#111;border-color:var(--acc)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.danger{color:var(--bad);border-color:#5a2a26}
+.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed #3a3a3a;border-radius:10px;padding:10px 12px;margin-top:4px}
+.file .name{flex:1;min-width:140px;font-size:14px;color:var(--mut);word-break:break-all}
+.file .name b{color:var(--txt);font-weight:500}
+.file input[type=file]{display:none}
+.file audio{width:100%;height:36px;margin-top:4px}
+.prog{height:3px;background:#222;border-radius:3px;overflow:hidden;flex-basis:100%;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#222}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:15px;cursor:pointer}
+.ph .mv{position:absolute;bottom:4px;left:4px;display:flex;gap:4px}
+.ph .mv button{width:24px;height:24px;border-radius:6px;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.tests .btn{flex:1 1 140px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:rgba(10,10,10,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .st{flex:1;color:var(--mut);font-size:14px}
+.bar .st.dirty{color:#e6c46f}.bar .st.err{color:var(--bad)}.bar .st.ok{color:var(--ok)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login .card{width:min(380px,100%);text-align:center;padding:30px 24px}
+.login .kan{font-family:'Noto Serif JP',serif;font-size:64px;line-height:1;text-shadow:0 0 30px rgba(255,255,255,.5);margin-bottom:8px}
+.login p{color:var(--mut);margin:6px 0 18px}
+.login .err{color:var(--bad);min-height:20px;font-size:14px;margin-top:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.music .slot{border-top:1px solid #222;padding-top:6px;margin-top:10px}
+.music .slot:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.snd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #222}
+.snd:first-child{border-top:0}
+.snd .lab{flex:1 1 220px;font-size:14px}
+.snd select{background:#0d0d0d;color:var(--txt);border:1px solid #333;border-radius:8px;padding:7px 8px;font:inherit;font-size:14px}
+.snd .fn{font-size:12px;color:var(--mut);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snd audio{width:100%;height:32px}
+.note{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.45}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600&text=%E9%87%91&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="login" class="login">
+  <div class="card">
+    <div class="kan">金</div>
+    <h1>Weirdonaturals</h1>
+    <p>admin · enter the passcode</p>
+    <form id="lf"><input type="password" id="pass" placeholder="passcode" autocomplete="current-password" autofocus>
+    <div style="height:12px"></div><button class="btn pri" style="width:100%">Enter</button></form>
+    <div class="err" id="lerr"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<div class="wrap">
+  <header><h1>Weirdonaturals <span>金</span> admin</h1><span class="chip" id="store">checking…</span></header>
+
+  <div class="card">
+    <h2>The story</h2>
+    <p class="hint">The first thing she reads after pressing Begin. Each new line shows on its own line.</p>
+    <textarea data-k="intro" class="small"></textarea>
+    <label>Kind words when she keeps dying (one per line)</label><textarea data-k="encourage" data-lines class="small"></textarea>
+    <label>Chantelle's voice clips (optional · one plays each time she speaks)</label><div class="file" data-list="voices.chantelle" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Your words after each kingdom</h2>
+    <p class="hint">After she frees each friend, these show on a page before the next kingdom. Leave one empty to skip it.</p>
+    <label>After the Meks Kingdom</label><textarea data-k="words.1" class="small"></textarea>
+    <label>After Chloe's Kingdom</label><textarea data-k="words.2" class="small"></textarea>
+    <label>After the Shine Kingdom</label><textarea data-k="words.3" class="small"></textarea>
+    <label>After the Gem Kingdom</label><textarea data-k="words.4" class="small"></textarea>
+    <label>After the Mason Kingdom</label><textarea data-k="words.5" class="small"></textarea>
+    <label>After the Johnny Kingdom</label><textarea data-k="words.6" class="small"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>I · Meks</h2>
+    <div class="two"><div><label>Name on screen</label><input type="text" data-k="bosses.meks.name"></div><div><label>Title under the name</label><input type="text" data-k="bosses.meks.title"></div></div>
+    <label>Before the fight (one line each, start with who speaks: <i>NAME: words</i>)</label><textarea data-k="bosses.meks.intro" class="small"></textarea>
+    <label>What they say mid-fight (one per line)</label><textarea data-k="bosses.meks.taunts" data-lines class="small"></textarea>
+    <label>When she frees them (same <i>NAME: words</i> style)</label><textarea data-k="bosses.meks.freed" class="small"></textarea>
+    <label>How they thank her</label><select data-k="bosses.meks.gesture"><option value="hug">hug</option><option value="highfive">high five</option><option value="handshake">handshake</option></select>
+    <label>Voice clips (optional · one plays each time they speak)</label><div class="file" data-list="voices.meks" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>II · Chloe</h2>
+    <div class="two"><div><label>Name on screen</label><input type="text" data-k="bosses.chloe.name"></div><div><label>Title under the name</label><input type="text" data-k="bosses.chloe.title"></div></div>
+    <label>Before the fight (one line each, start with who speaks: <i>NAME: words</i>)</label><textarea data-k="bosses.chloe.intro" class="small"></textarea>
+    <label>What they say mid-fight (one per line)</label><textarea data-k="bosses.chloe.taunts" data-lines class="small"></textarea>
+    <label>When she frees them (same <i>NAME: words</i> style)</label><textarea data-k="bosses.chloe.freed" class="small"></textarea>
+    <label>How they thank her</label><select data-k="bosses.chloe.gesture"><option value="hug">hug</option><option value="highfive">high five</option><option value="handshake">handshake</option></select>
+    <label>Voice clips (optional · one plays each time they speak)</label><div class="file" data-list="voices.chloe" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>III · Shine</h2>
+    <p class="hint">Shine and Sunshine in the Morning fight together. Use <i>SHINE:</i> and <i>SUNSHINE IN THE MORNING:</i> in the lines.</p><div class="two"><div><label>Name on screen</label><input type="text" data-k="bosses.shine.name"></div><div><label>Title under the name</label><input type="text" data-k="bosses.shine.title"></div></div>
+    <label>Before the fight (one line each, start with who speaks: <i>NAME: words</i>)</label><textarea data-k="bosses.shine.intro" class="small"></textarea>
+    <label>What they say mid-fight (one per line)</label><textarea data-k="bosses.shine.taunts" data-lines class="small"></textarea>
+    <label>When she frees them (same <i>NAME: words</i> style)</label><textarea data-k="bosses.shine.freed" class="small"></textarea>
+    <label>How they thank her</label><select data-k="bosses.shine.gesture"><option value="hug">hug</option><option value="highfive">high five</option><option value="handshake">handshake</option></select>
+    <label>Voice clips (optional · one plays each time they speak)</label><div class="file" data-list="voices.shine" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>III · Sunshine in the Morning</h2>
+    <label>Name on screen</label><input type="text" data-k="bosses.sunshine.name">
+    <label>What she says mid-fight (one per line)</label><textarea data-k="bosses.sunshine.taunts" data-lines class="small"></textarea>
+    <label>Voice clips (optional)</label><div class="file" data-list="voices.sunshine" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>IV · James</h2>
+    <div class="two"><div><label>Name on screen</label><input type="text" data-k="bosses.james.name"></div><div><label>Title under the name</label><input type="text" data-k="bosses.james.title"></div></div>
+    <label>Before the fight (one line each, start with who speaks: <i>NAME: words</i>)</label><textarea data-k="bosses.james.intro" class="small"></textarea>
+    <label>What they say mid-fight (one per line)</label><textarea data-k="bosses.james.taunts" data-lines class="small"></textarea>
+    <label>When she frees them (same <i>NAME: words</i> style)</label><textarea data-k="bosses.james.freed" class="small"></textarea>
+    <label>How they thank her</label><select data-k="bosses.james.gesture"><option value="hug">hug</option><option value="highfive">high five</option><option value="handshake">handshake</option></select>
+    <label>Voice clips (optional · one plays each time they speak)</label><div class="file" data-list="voices.james" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>V · Mason</h2>
+    <div class="two"><div><label>Name on screen</label><input type="text" data-k="bosses.mason.name"></div><div><label>Title under the name</label><input type="text" data-k="bosses.mason.title"></div></div>
+    <label>Before the fight (one line each, start with who speaks: <i>NAME: words</i>)</label><textarea data-k="bosses.mason.intro" class="small"></textarea>
+    <label>What they say mid-fight (one per line)</label><textarea data-k="bosses.mason.taunts" data-lines class="small"></textarea>
+    <label>When she frees them (same <i>NAME: words</i> style)</label><textarea data-k="bosses.mason.freed" class="small"></textarea>
+    <label>How they thank her</label><select data-k="bosses.mason.gesture"><option value="hug">hug</option><option value="highfive">high five</option><option value="handshake">handshake</option></select>
+    <label>Voice clips (optional · one plays each time they speak)</label><div class="file" data-list="voices.mason" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>VI · Johnny</h2>
+    <div class="two"><div><label>Name on screen</label><input type="text" data-k="bosses.johnny.name"></div><div><label>Title under the name</label><input type="text" data-k="bosses.johnny.title"></div></div>
+    <label>Before the fight (one line each, start with who speaks: <i>NAME: words</i>)</label><textarea data-k="bosses.johnny.intro" class="small"></textarea>
+    <label>What they say mid-fight (one per line)</label><textarea data-k="bosses.johnny.taunts" data-lines class="small"></textarea>
+    <label>When she frees them (same <i>NAME: words</i> style)</label><textarea data-k="bosses.johnny.freed" class="small"></textarea>
+    <label>How they thank her</label><select data-k="bosses.johnny.gesture"><option value="hug">hug</option><option value="highfive">high five</option><option value="handshake">handshake</option></select>
+    <label>Voice clips (optional · one plays each time they speak)</label><div class="file" data-list="voices.johnny" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>VII · ZEB and BEZ</h2>
+    <div class="two"><div><label>Zeb's name</label><input type="text" data-k="bosses.zeb.name"></div><div><label>Zeb's title</label><input type="text" data-k="bosses.zeb.title"></div></div>
+    <label>Before the fight (<i>NAME: words</i>)</label><textarea data-k="bosses.zeb.intro" class="small"></textarea>
+    <label>Zeb mid-fight (one per line)</label><textarea data-k="bosses.zeb.taunts" data-lines class="small"></textarea>
+    <label>What Zeb cries at half health, before BEZ takes over</label><input type="text" data-k="bosses.zeb.transform">
+    <div class="two"><div><label>Bez's name</label><input type="text" data-k="bosses.bez.name"></div><div><label>Bez's title</label><input type="text" data-k="bosses.bez.title"></div></div>
+    <label>Bez mid-fight (one per line)</label><textarea data-k="bosses.bez.taunts" data-lines class="small"></textarea>
+    <label>Her friends, right before the final blow (<i>NAME: words</i>)</label><textarea data-k="bosses.bez.friends" class="small"></textarea>
+    <label>Zeb's voice clips</label><div class="file" data-list="voices.zeb" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+    <label>Bez's voice clips</label><div class="file" data-list="voices.bez" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card">
+    <h2>The Bino Queen</h2>
+    <label>Her name</label><input type="text" data-k="queen.name">
+    <div class="two"><div><label>Chantelle: hello</label><input type="text" data-k="queen.hi"></div><div><label>Queen: thanks</label><input type="text" data-k="queen.back"></div></div>
+    <div class="two"><div><label>Chantelle: reply</label><input type="text" data-k="queen.anytime"></div><div><label>Queen: the question</label><input type="text" data-k="queen.want"></div></div>
+    <div class="two"><div><label>Choice: fight</label><input type="text" data-k="queen.optFight"></div><div><label>Choice: ask</label><input type="text" data-k="queen.optAsk"></div></div>
+    <div class="two"><div><label>Chantelle asks</label><input type="text" data-k="queen.ask"></div><div><label>…if she already found the gold</label><input type="text" data-k="queen.askMore"></div></div>
+    <div class="two"><div><label>Queen says</label><input type="text" data-k="queen.no"></div><div><label>Choice: accept</label><input type="text" data-k="queen.optAccept"></div></div>
+    <div class="two"><div><label>Chantelle accepts</label><input type="text" data-k="queen.okay"></div><div><label>Queen, when the fight starts</label><input type="text" data-k="queen.fightLine"></div></div>
+    <label>Queen, when she loses</label><input type="text" data-k="queen.lose">
+    <label>Queen's voice clips</label><div class="file" data-list="voices.queen" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div>
+  </div>
+
+  <div class="card music">
+    <h2>Music</h2>
+    <p class="hint">MP3 or M4A. Each one loops. If BEZ has no song, the Zeb song keeps playing.</p>
+    <div class="slot"><label>Title screen &amp; story</label><div class="file" data-file="music.title" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Stage 0 · The Search</label><div class="file" data-file="music.s0" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Meks Kingdom</label><div class="file" data-file="music.k1" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Chloe's Kingdom</label><div class="file" data-file="music.k2" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Shine Kingdom</label><div class="file" data-file="music.k3" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Gem Kingdom</label><div class="file" data-file="music.k4" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Mason Kingdom</label><div class="file" data-file="music.k5" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>Johnny Kingdom</label><div class="file" data-file="music.k6" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>The final stage (the road to Zeb)</label><div class="file" data-file="music.k7" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>ZEB fight</label><div class="file" data-file="music.zeb" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>BEZ fight</label><div class="file" data-file="music.bez" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>The Bino Queen</label><div class="file" data-file="music.queen" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+    <div class="slot"><label>The ending</label><div class="file" data-file="music.ending" data-accept="audio/*,.mp3,.m4a,.wav,.ogg"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>The ending</h2>
+    <p class="hint">Whatever she picks with the Queen, the screen fades to white and this page shows: the lines, the video, the buttons, your photos, then the birthday line.</p>
+    <label>Lines (one per line)</label><textarea data-k="ending.lines" data-lines class="small"></textarea>
+    <label>Last line</label><input type="text" data-k="ending.birthday">
+    <label>Video: upload a file…</label><div class="file" data-file="ending.video" data-accept="video/*,.mp4,.mov,.webm"></div>
+    <label>…or paste a link (Google Drive, YouTube)</label><input type="url" data-k="ending.videoLink" placeholder="https://drive.google.com/file/d/…/view">
+    <p class="note">For a Drive video, set sharing to “Anyone with the link” so it plays for her.</p>
+    <label>Google Drive folder link (“Open Drive” button)</label><input type="url" data-k="ending.driveLink" placeholder="https://drive.google.com/drive/folders/…">
+    <label>Memories (photos)</label>
+    <div class="file" data-photos="ending.photos" data-accept="image/*"></div>
+    <div class="grid" id="photos"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sounds</h2>
+    <p class="hint">Every sound in the game. Leave it <b>Built-in</b>, switch it <b>Off</b>, or upload your own clip (MP3, M4A or WAV, ideally under 2 seconds) to replace it. The voice sounds start switched off. Use the <b>Sound board</b> button under “Test it” to hear how each one sounds right now.</p>
+    <div id="sounds"></div>
+  </div>
+
+  <div class="card tests">
+    <h2>Test it</h2>
+    <p class="hint">Save first, then jump anywhere. These shortcuts only work on this device, after you’ve logged in here. Fight shortcuts give you every power. Her link always starts at the beginning.</p>
+    <div class="row">
+      <a class="btn" target="_blank" href="/">Open the game</a>
+      <a class="btn" target="_blank" href="/?level=0">Stage 0</a>
+      <a class="btn" target="_blank" href="/?level=1&all=1">Meks Kingdom</a>
+      <a class="btn" target="_blank" href="/?level=2&all=1">Chloe's</a>
+      <a class="btn" target="_blank" href="/?level=3&all=1">Shine</a>
+      <a class="btn" target="_blank" href="/?level=4&all=1">Gem</a>
+      <a class="btn" target="_blank" href="/?level=5&all=1">Mason</a>
+      <a class="btn" target="_blank" href="/?level=6&all=1">Johnny</a>
+      <a class="btn" target="_blank" href="/?level=7&all=1">Final stage</a>
+      <a class="btn" target="_blank" href="/?boss=1">Meks fight</a>
+      <a class="btn" target="_blank" href="/?boss=2">Chloe fight</a>
+      <a class="btn" target="_blank" href="/?boss=3">Shine fight</a>
+      <a class="btn" target="_blank" href="/?boss=4">James fight</a>
+      <a class="btn" target="_blank" href="/?boss=5">Mason fight</a>
+      <a class="btn" target="_blank" href="/?boss=6">Johnny fight</a>
+      <a class="btn" target="_blank" href="/?boss=7">ZEB fight</a>
+      <a class="btn" target="_blank" href="/?bez=1">BEZ fight</a>
+      <a class="btn" target="_blank" href="/?queen=1">The Queen</a>
+      <a class="btn" target="_blank" href="/?ending=1">Ending</a>
+      <a class="btn" target="_blank" href="/?sounds=1">Sound board</a>
+    </div>
+    <p class="note">Testing changes the saved progress on this device only. Use “Start over” on the title screen to reset it.</p>
+  </div>
+</div>
+<div class="bar"><div class="in"><span class="st" id="st">Loaded</span><button class="btn pri" id="save">Save changes</button></div></div>
+</div>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>
