@@ -403,38 +403,63 @@ function unlockAudio() {
     } catch (e) { AC = null; }
   }
   if (AC && AC.state === 'suspended') AC.resume();
-  if (AC && !SAMPLES._loaded) { SAMPLES._loaded = true; loadSamples(); }
-  if (!audioUnlocked) {
-    audioUnlocked = true;
-    const sw = silentWav();
-    for (const el of music.els) { el.src = sw; el.muted = true; const p = el.play(); if (p) p.then(() => { el.pause(); el.muted = false; }).catch(() => { el.muted = false; }); }
+  if (AC && !SAMPLES._loaded) { SAMPLES._loaded = true; loadSamples(); if (typeof preloadVoices === 'function') preloadVoices(); }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+  if (AC) routeMusic();
+  if (!audioUnlocked) audioUnlocked = true;
+  const cur = music.els[music.cur];
+  if (music.src && cur && cur.paused && cur._fade > 0 && !document.hidden) { const p = cur.play(); if (p) p.catch(() => { }); }
+}
+/* music goes through the same audio engine as the sound effects, so a slash or a voice can never pause the song.
+   If the song's server won't allow that (no CORS), it falls back to a plain player. */
+let musicBus = null;
+function routeMusic() {
+  if (!AC || music.noCors) return;
+  if (!musicBus) { musicBus = AC.createGain(); musicBus.gain.value = 1; musicBus.connect(master); }
+  for (const el of music.els) {
+    if (el._g) continue;
+    try { const n = AC.createMediaElementSource(el), g = AC.createGain(); g.gain.value = el._fade > 0 ? music.vol : 0; n.connect(g); g.connect(musicBus); el._g = g; el.volume = 1; } catch (e) { }
   }
 }
-function initMusicEls() {
+function musicVol(el, v) { if (el._g) { el._g.gain.value = v; el.volume = 1; } else el.volume = v; }
+function musicVolOf(el) { return el._g ? el._g.gain.value : el.volume; }
+function musicNoCors() {
+  if (music.noCors) return; music.noCors = true;
+  const old = music.els.slice(); music.els = [];
   for (let i = 0; i < 2; i++) { const a = new Audio(); a.loop = true; a.preload = 'auto'; a.playsInline = true; a.setAttribute('playsinline', ''); a.volume = 0; music.els.push(a); }
+  for (const o of old) { try { o.pause(); o.removeAttribute('src'); o.load(); } catch (e) { } }
+  const s = music.src; music.src = ''; if (s) { music.src = s; const nu = music.els[music.cur]; nu.src = s; nu.volume = 0; nu._fade = 1; const p = nu.play(); if (p) p.catch(() => { }); }
+}
+function initMusicEls() {
+  for (let i = 0; i < 2; i++) { const a = new Audio(); a.crossOrigin = 'anonymous'; a.loop = true; a.preload = 'auto'; a.playsInline = true; a.setAttribute('playsinline', ''); a.volume = 0;
+    a.addEventListener('error', () => { if (a.src && !a.src.startsWith('data:') && !music.noCors) musicNoCors(); }); music.els.push(a); }
 }
 function setMusic(key) {
-  const url = mediaUrl(CONTENT.music[key]) || (key === 'bez' ? mediaUrl(CONTENT.music.zeb) : '');
+  const M = CONTENT.music;
+  const url = mediaUrl(M[key]) || (key === 'bez' ? mediaUrl(M.zeb) || mediaUrl(M.k7) : key === 'zeb' ? mediaUrl(M.k7) : '');
   if (url === music.src) return;
   music.src = url;
   const old = music.els[music.cur]; music.cur ^= 1; const nu = music.els[music.cur];
   old._fade = -1;
-  if (url) { nu.src = url; nu.currentTime = 0; nu.volume = 0; nu._fade = 1; const p = nu.play(); if (p) p.catch(() => { }); }
+  if (url) { nu.src = url; nu.currentTime = 0; musicVol(nu, 0); nu._fade = 1; const p = nu.play(); if (p) p.catch(() => { }); }
   else { nu._fade = -1; }
 }
 function musicTick(dt) {
+  if (AC && audioUnlocked && AC.state !== 'running' && !document.hidden && !(musicTick._t > 0)) { musicTick._t = 1; AC.resume().catch(() => { }); }
+  if (musicTick._t > 0) musicTick._t -= dt;
   const tv = save.muted ? 0 : music.target;
   for (const el of music.els) {
     if (!el._fade) continue;
     const goal = el._fade > 0 ? tv : 0;
-    el.volume = clamp(approach(el.volume, goal, dt * .5), 0, 1);
-    if (el._fade < 0 && el.volume <= 0.001 && !el.paused) { el.pause(); }
+    const v = clamp(approach(musicVolOf(el), goal, dt * .5), 0, 1); musicVol(el, v);
+    if (el._fade < 0 && v <= 0.001 && !el.paused) { el.pause(); }
+    if (el._fade > 0 && el.paused && el.src && audioUnlocked && !document.hidden && !el._retry) { el._retry = true; const p = el.play(); if (p) p.then(() => el._retry = false).catch(() => setTimeout(() => el._retry = false, 1500)); }
   }
 }
 function setMuted(m) {
   save.muted = m; writeSave();
   if (master) master.gain.setTargetAtTime(m ? 0 : 1, AC.currentTime, .05);
-  for (const el of music.els) { if (m) el.volume = 0; }
+  for (const el of music.els) { if (m) musicVol(el, 0); }
 }
 function osc(type, f0, f1, dur, vol, delay = 0, bus) {
   if (!AC || save.muted) return;
@@ -577,7 +602,7 @@ function loadSamples() {
     const url = mediaUrl(CONTENT.sounds[slot]); if (!url || (SAMPLES[slot] && SAMPLES[slot].url === url)) continue;
     const S = SAMPLES[slot] = { url };
     fetch(url).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => AC.decodeAudioData(ab, res, rej))).then(buf => { S.buf = buf; })
-      .catch(() => { const a = new Audio(url); a.preload = 'auto'; S.el = a; });
+      .catch(() => { S.bad = true; });
   }
 }
 function playSample(S) {
@@ -3500,13 +3525,23 @@ function displayName(who) {
   const B = CONTENT.bosses[who] || DEFAULT_CONTENT.bosses[who];
   return B && B.name ? B.name : String(who).toUpperCase();
 }
-let voiceNow = null;
+let voiceNow = null; const VOICE_BUF = {};
 function playVoice(who) {
   const L = CONTENT.voices && CONTENT.voices[who];
   if (save.muted || !Array.isArray(L) || !L.length) return false;
   const u = mediaUrl(pick(L)); if (!u) return false;
-  try { if (voiceNow) voiceNow.pause(); voiceNow = new Audio(u); voiceNow.volume = .95; voiceNow.play().catch(() => { }); } catch (e) { }
-  return true;
+  const go = buf => { try { if (voiceNow && voiceNow.stop) voiceNow.stop(); } catch (e) { } const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf; g.gain.value = 1; s.connect(g); g.connect(master); s.start(); voiceNow = s; };
+  if (AC && VOICE_BUF[u] && VOICE_BUF[u].buf) { go(VOICE_BUF[u].buf); return true; }
+  if (AC && !(VOICE_BUF[u] && VOICE_BUF[u].bad)) {
+    VOICE_BUF[u] = VOICE_BUF[u] || {};
+    fetch(u).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => AC.decodeAudioData(ab, res, rej))).then(buf => { VOICE_BUF[u].buf = buf; go(buf); }).catch(() => { VOICE_BUF[u].bad = true; });
+    return true;
+  }
+  return true;   // never fall back to a separate player: it would pause the song on phones
+}
+function preloadVoices() {
+  if (!AC || !CONTENT.voices) return;
+  for (const k in CONTENT.voices) for (const it of CONTENT.voices[k] || []) { const u = mediaUrl(it); if (!u || VOICE_BUF[u]) continue; VOICE_BUF[u] = {}; fetch(u).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => AC.decodeAudioData(ab, res, rej))).then(buf => VOICE_BUF[u].buf = buf).catch(() => VOICE_BUF[u].bad = true); }
 }
 
 /* ---------------- coroutines ---------------- */
@@ -4616,7 +4651,7 @@ PlayScene.prototype.zebTransform = function* (b) {
   this.cutOn(); b.script = true; b.st = 'kneel'; b.vx = 0; b.beam = null;
   this.proj = this.proj.filter(q => q.owner === 'p'); this.hazards = []; this.magic = this.magic.filter(m => !m.hostile);
   this.enemies.forEach(e => { if (!e.dead && e.d.clone) { e.dead = true; e.deadT = 9; this.poof(e.x + e.w / 2, e.y + e.h / 2); } });
-  this.slowmo(.35, .8); setMusic(null);
+  this.slowmo(.35, .8); if (mediaUrl(CONTENT.music.bez)) setMusic(null);
   this.zoomTo(1.45, b.x + b.w / 2, b.y + 20);
   yield 1.2;
   const B = CONTENT.bosses.zeb || DEFAULT_CONTENT.bosses.zeb;
